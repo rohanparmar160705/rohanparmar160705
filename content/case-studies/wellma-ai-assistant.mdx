@@ -1,0 +1,56 @@
+---
+title: "Wellma — JEV-Gated Agentic Telehealth AI Assistant"
+company: "BuildBit · Wellma AI"
+category: "Agentic AI, JEV Decision Layer & Safety"
+description: "Architected the complete TypeScript + Anthropic Claude AI backend governed by the JEV (jev-latest) decision layer, fail-closed consent gates, BM25 RAG over US state licensing rules, and 9 mobile-scoped tools."
+role: "Founding Engineer (Backend Owner)"
+period: "2026"
+---
+
+<SectionLabel>Impact Summary (Google XYZ)</SectionLabel>
+
+Built the complete **Wellma** conversational telehealth AI backend from scratch (`78` TypeScript source files, `63` commits) with zero unconsented state mutations or bypassed crisis checks as measured by `18` automated unit, integration, and adversarial jailbreak test suites, by pairing **Anthropic Claude (`claude-sonnet-4-6`)** with the **JEV (`jev-latest`) Decision Layer** (`CrisisDetector` with regex fail-safe fallback, `IntentGate`, `CompletenessGate`, fail-closed `ConsentGate` at `0.7` threshold), post-LLM `OutputFilter`, platform-aware `BM25` RAG grounding, and `9` mobile-scoped backend tools.
+
+<Metrics
+  items={[
+    { value: "JEV + Claude", label: "jev-latest & Sonnet 4.6", trend: "up" },
+    { value: "9 Tools", label: "Mobile-scoped w/ token fwd", trend: "up" },
+    { value: "0.7 Gate", label: "Fail-closed Consent threshold", trend: "up" },
+    { value: "18 Suites", label: "Unit & jailbreak tests", trend: "up" },
+  ]}
+/>
+
+<SectionLabel>JEV Decision Layer & Safety Ordering</SectionLabel>
+
+Every user turn flows through a strict deterministic pipeline before and after Claude runs (`POST /api/v1/assistant/chat`):
+
+1. **Pre-LLM `CrisisDetector` (JEV + Regex Fail-Safe):** Queries JEV (`is_crisis > 0.5`, `severity`, `urgency`) and automatically falls back to local `PATTERNS_HIGH` / `PATTERNS_LOW` regexes on any provider error so crises are never silenced. High severity short-circuits the LLM and returns country-localized hotlines (`IN`, `US`, `DEFAULT`).
+2. **JEV `IntentGate` (6-Turn Window):** Classifies intent (`fail-open` → `action`) and bypasses the tool loop cleanly on `venting` or `chit_chat` turns.
+3. **Platform-Aware Grounding & Tool Filtering:** On `web`, retrieves `BM25` RAG chunks over product guides and US multi-state therapist-patient licensing rules (`docs/rag-src`); on `mobile`, enables the `9` authenticated tools (`x-main-backend-token` forwarded to `wellcome-backend`).
+4. **JEV `CompletenessGate` & Fail-Closed `ConsentGate`:** Intercepts mutating tools (`save_onboarding_step` steps `1–9`, `navigate_to_onboarding_payment`, `create_support_ticket`) inside the 5-turn agentic loop. Blocked calls return synthetic `tool_result` responses (`incomplete_input` or `awaiting_user_confirmation`) so Claude asks the user cleanly rather than crashing.
+5. **Post-LLM `OutputFilter`:** Audits replies for diagnostic or medication language and strips leaked `<function_calls>` / `<invoke>` XML blocks before returning the response.
+
+<Comparison
+  before={{
+    label: "Naive LLM Tool Calling",
+    steps: [
+      { text: "Prompt directly hits LLM without deterministic crisis checks", warning: true },
+      { text: "Model triggers onboarding/ticket mutations without explicit confirmation", warning: true },
+      { text: "Web users see mobile-only deep links or ungrounded state licensing answers", warning: true },
+    ],
+    note: "Unsafe for HIPAA clinical onboarding and regulated telehealth.",
+  }}
+  after={{
+    label: "Wellma + JEV Architecture",
+    steps: [
+      { text: "Pre-LLM JEV CrisisDetector + regex fail-safe short-circuits emergencies" },
+      { text: "JEV Intent, Completeness & fail-closed Consent gates (0.7) guard every mutation" },
+      { text: "Mobile gets 9 token-forwarded tools; Web gets BM25 RAG licensing grounding" },
+    ],
+    note: "Verified across 18 unit, integration, and adversarial jailbreak test suites.",
+  }}
+/>
+
+<Callout label="Why fail-closed on Consent, fail-open on Intent">
+  Skipping the tool loop on a transient Intent API error would strip valid actions, whereas executing a state mutation (`save_onboarding_step`, `create_support_ticket`) without verified user confirmation is unacceptable — so `IntentGate` and `CompletenessGate` fail open while `ConsentGate` strictly fails closed.
+</Callout>

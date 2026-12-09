@@ -1,0 +1,64 @@
+---
+title: "NAPS 3D Secure, Atomic Payouts, 4 Crons & Yumlo Delivery"
+company: "BuildBit · Niam Bladi"
+category: "Payments, Crons & Delivery"
+description: "Hardened Moroccan NAPS 3DS card payments with RSA card tokenization and auto cart-restore, eliminated double payouts via CAS guards, automated 4 GMT+1 crons to zero manual ops, and shipped Yumlo delivery + RTL Arabic/French PDFKit invoices."
+role: "Backend Engineer"
+period: "2023–2026"
+---
+
+<SectionLabel>Impact Summary (Google XYZ)</SectionLabel>
+
+Eliminated vendor double-payout race conditions, failed-checkout cart loss, and inventory overselling on **Niam Bladi** (`~370` commits, `55` PRs, `~45,000` net lines, `15` MongoDB collections) while cutting manual operational interventions to **0 over 6 weeks** and resolving a **~30% revenue undercount**, by engineering **atomic compare-and-swap (CAS) payout guards** with unique indexes, **NAPS MXPlus V1 3D Secure** card payments with RSA/PKCS#8 tokenization and automatic cart restoration, **4 production GMT+1 cron schedulers**, **Yumlo** rider dispatch with Arabic FCM notifications, and **RTL Arabic + French PDFKit** monthly invoices.
+
+<Metrics
+  items={[
+    { value: "370 / 55", label: "Commits & PRs (15 collections)", trend: "up" },
+    { value: "4 Crons", label: "0 manual ops over 6 weeks", trend: "down" },
+    { value: "~30%", label: "Revenue undercount fixed", trend: "up" },
+    { value: "CAS + Index", label: "Zero double-payout races", trend: "up" },
+  ]}
+/>
+
+<SectionLabel>How It Works — NAPS 3D Secure, RSA Tokens & Atomic Payouts</SectionLabel>
+
+Integrating **NAPS** (MXPlus V1 spec) for mobile food-ordering required handling asynchronous 3DS hosted redirects, encrypted card tokens, and concurrent vendor settlements without losing carts or double-paying merchants.
+
+1. **NAPS Hosted 3DS & RSA/PKCS#8 Tokenization:** Built the hosted payment redirect, token verification, and branded callback states with PKCS#8 base64 private-key handling (`DEV_` credential fallback) and opt-in `saveCard` token extraction storing cardholder names.
+2. **Auto Cart-Restore & Direct Deep Link (`fe1a227`, `0b26a2a`):** When a 3DS card payment fails or is cancelled, the backend automatically restores the customer's exact cart and routes back via `neambladi://` (`3`-second countdown) instead of forcing users to rebuild orders or hit the Play Store.
+3. **Atomic CAS Payouts & Commission Math (`3c23df0`, `95a6001`):** Prevented concurrent payout races using **atomic compare-and-swap (CAS)** state transitions paired with unique MongoDB payout indexes, `settledAt` timestamps, clawback adjustments, failed-refund retry tracking, `0.50`-step `grandTotal` rounding, and corrected commission math (`grandTotal - subtotal`, ensuring vendors receive the full subtotal).
+
+<SectionLabel>4 GMT+1 Production Crons, ACID Orders & Yumlo Delivery</SectionLabel>
+
+<Comparison
+  before={{
+    label: "Manual & Race-Prone Flows",
+    steps: [
+      { text: "Expired food stayed inStock=true; orders required manual cleanup", warning: true },
+      { text: "Concurrent orders could oversell last-quantity stock or corrupt balances", warning: true },
+      { text: "Revenue dashboards missed auto-completed orders & used wrong date windows", warning: true },
+    ],
+    note: "Manual ops interventions, stock mismatches, and ~30% revenue undercount.",
+  }}
+  after={{
+    label: "Automated & ACID Lifecycle",
+    steps: [
+      { text: "4 GMT+1 crons: 5am item scheduler, 12h food/order expiry, 48h cleanup & crash-resilient invoicing" },
+      { text: "Live stock lock before checkout, transaction-safe cancel restore & ACID QR pickup" },
+      { text: "Unified terminal guard (freshTill=0) + pickedUpAt revenue attribution + Yumlo rider dispatch" },
+    ],
+    note: "0 manual cron interventions over 6 weeks across 15 MongoDB collections.",
+  }}
+/>
+
+- **4 Automated GMT+1 Lifecycle Pipelines:**
+  - **Daily Food Scheduler (`5am GMT+1`):** Auto-activates/deactivates vendor menu items based on weekly schedules.
+  - **Freshness & `12h` Expiry Worker:** Decrements `freshTillDay` by `-1` on order completion and auto-expires/deletes stale listings `12` hours after reaching `0`.
+  - **48h Order Cleanup & Terminal Guard:** Guarantees every terminal order state (`cancel`, `complete`, `expire`) sets `freshTill=0` and prunes stale history after `48` hours while preserving soft-deleted analytics.
+  - **Crash-Resilient Monthly Invoice Scheduler (`08b614d`):** Generates **PDFKit** statements with **RTL Arabic text + French labels (`Période`, `Tél`, `HT/TVA`)**, compressed JPG logos, CSP/CORS blob download headers, and automatic crash recovery + retry.
+- **Yumlo Delivery & Parallel Arabic Push:** Integrated **Yumlo** third-party rider assignment with parallel **FCM** notifications in Arabic that isolate Latin rider names (`3e33c2d`) to preserve RTL rendering.
+- **Security & Search Hardening:** Added **AWS SNS (`eu-west-3`)** phone OTP → Firebase custom tokens (rate-limited, preventing duplicate MongoDB accounts), moved **auth before multer** (`06cfc29`) to block unauthenticated uploads, prevented **ReDoS** regex attacks (`a5ffc62`), revoked Firebase tokens on vendor bans, and enforced **Express + Redis** rate limiting alongside MongoDB indexes.
+
+<Callout label="Production Bug Hardening Highlights">
+  Resolved `40+` production defects including a missing `FoodItem` import causing `500`s on order creation (`5ca0fde`), a new-user order data leak (`f3fb4aa`), last-quantity overselling (`397b5e5`), and `~30%` revenue undercounting caused by excluding auto-completed orders and filtering on `createdAt` instead of pickup windows (`335b45b`).
+</Callout>

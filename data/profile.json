@@ -1,0 +1,118 @@
+{
+  "name": "Rohan Parmar",
+  "employer": "BuildBit",
+  "employerUrl": "",
+  "title": "Founding Engineer (SDE-1)",
+  "location": "Indore, India · Remote",
+  "headline": "Building reliable backend systems for production scale.",
+  "summary": "Backend engineer with production systems shipped to US, Norwegian, German, and MENA clients. Experienced in owning complex integrations end-to-end — ERP pipelines, carrier APIs, HIPAA-compliant telehealth infrastructure, real-time messaging, AI systems, and payment processing.",
+  "contacts": {
+    "email": "rohanparmar160705@gmail.com",
+    "phone": "+91 9479301134",
+    "github": "https://github.com/rohanparmar160705/",
+    "linkedin": "https://www.linkedin.com/in/rohanparmar160705/",
+    "mailto": "mailto:rohanparmar160705@gmail.com"
+  },
+  "education": [
+    {
+      "degree": "Bachelor of Computer Applications (CGPA: 8.5)",
+      "school": "Mandsaur University, Mandsaur (M.P.)",
+      "period": "2026"
+    },
+    {
+      "degree": "High School (85%)",
+      "school": "St. Thomas Ser. Sec. School, Mandsaur (M.P.)",
+      "period": "2023"
+    }
+  ],
+  "experience": [
+    {
+      "role": "Founding Engineer (SDE-1)",
+      "company": "BuildBit",
+      "period": "Mar 2026 – Present",
+      "location": "Remote / Hybrid (US, EU & MENA Clients)",
+      "note": "Owned end-to-end backend architecture across Wellma AI (78 TS files, 18 test suites), Wellcome Care US HIPAA telehealth (498 commits, 46 models, 50 services), Frakt360 Nordic logistics (676 commits, ~253 PRs across 4 repos), Nutri AI (99.6% DB storage cut, 60% LLM cost cut), Niam Bladi (~370 commits, 55 PRs, 15 collections), and SEV / Bid-or-Skip.",
+      "bullets": [
+        "Built the Wellma AI telehealth assistant backend from scratch (78 TypeScript modules, 63 commits) with zero unconsented mutations or bypassed crisis checks as measured by 18 unit, integration, and adversarial jailbreak test suites, by pairing Anthropic Claude (claude-sonnet-4-6) with the JEV (jev-latest) Decision Layer (CrisisDetector with regex fail-safe, IntentGate, CompletenessGate, fail-closed ConsentGate at 0.7 threshold), post-LLM OutputFilter, BM25 RAG over US state licensing docs, and 9 mobile-scoped tools.",
+        "Architected and built the complete Wellcome Care US HIPAA-compliant telehealth backend (498 commits, 222 src files, 46 Mongoose models, 50 services), achieving HIPAA/GDPR-aligned PHI protection by implementing AES-256-GCM field-level encryption with AWS KMS + Secrets Manager DEK, hash-chained immutable audit trails, mandatory WebAuthn passkey + phone-OTP MFA, and a 30-day GDPR self-delete flow with legal hold checks.",
+        "Delivered zero-cross-session-leak live telehealth video and automated transcripts across 100% of consultations on Wellcome Care as measured by deterministic session isolation and audit completeness, by integrating Agora RTC/RTM SDK with Firebase-gated role tokens, 6 deterministic UIDs per session, 30s heartbeat tracking (2-min stale detection), and an Agora STT → VTT → AES-256 S3 → MongoDB merge pipeline.",
+        "Eliminated manual clinical compliance tracking and scaled async delivery to 10,000+ push notifications across 34 templates, by building 13-step patient and 12-step therapist onboarding (NPPES, OIG, 4-way consent, OnboardingAuditLog), a BullMQ distributed license-expiry worker, Stripe Connect Express payouts with overtime charge cascades, and FCM multicast pipelines (concurrency=10, 500 tokens/call).",
+        "Unified fragmented Norwegian ERP billing and eliminated multi-company switch races across 4 Frakt360 repositories (676 commits, ~253 PRs), by consolidating Maventa and Tripletex (removing 1,797+ legacy lines) onto VismaNet batch invoicing with SENT→UNPAID→OVERDUE webhooks, past-due shipment blocking, custom PDFs, ActiveCompanyResolver, BullMQ FCM broadcasts, and Redis-first Socket.IO support chat.",
+        "Eliminated PostNord rate-limit bursts, tariff calculation drift, and cross-shop Shopify collisions on Frakt360, by integrating all 9 PostNord shipping methods behind a 9-file Redis token-bucket rate limiter, verifying an Excel-aligned pricing engine with 11 Jest test suites, and hardening the Remix/Prisma Shopify app with dual-HMAC webhooks, shopDomain dedup, 3-retry (800ms) order sync, and a rate-limited ZPL-to-PDF relay.",
+        "Reduced PostgreSQL storage by 99.6%, cut media upload payloads by ~90%, and eliminated costly cloud transcoding pipelines as measured by database storage telemetry at GB scale, by re-architecting 7 core member features on Nutri to use browser-based WebP compression and direct-to-Vercel-Blob CDN uploads followed by a zero-downtime, manifest-tracked migration of legacy base64 assets.",
+        "Built a 24/7 multimodal AI nutrition coach with real-time streaming, meal-photo analysis, and one-click check-ins while cutting per-conversation LLM API costs by ~60% as measured by token efficiency and safety enforcement, by integrating OpenAI Vision with compressed WebP payloads, bounded context injection, max_tokens output caps, and strict non-medical guardrails.",
+        "Cut manual operational interventions to zero over 6 weeks and fixed a ~30% revenue undercount across Niam Bladi (~370 commits, 55 PRs, 15 MongoDB collections), by engineering 4 GMT+1 cron schedulers (5am availability, 12h expiry, 48h cleanup, crash-resilient RTL Arabic/French PDFKit invoicing) with centralized terminal guards, live-stock anti-overselling, and 40+ production defect fixes.",
+        "Eliminated double-payout race conditions, checkout cart loss, and security exposures across Niam Bladi and client SaaS platforms, by implementing atomic CAS payout guards with unique indexes, NAPS 3DS RSA card tokenization with auto cart-restore, Yumlo rider dispatch with Arabic FCM pushes, AWS SNS phone OTP, ReDoS/auth-before-multer hardening, and RS256 Chrome extension auth (SEV / Bid-or-Skip)."
+      ]
+    },
+    {
+      "role": "Software Engineer Intern",
+      "company": "RIDE EVEE (Aarsaar Technologies)",
+      "period": "Dec 2025 – Mar 2026",
+      "location": "Remote",
+      "note": "Engineered high-throughput Kafka + Redis GPS streaming, multi-tenant corporate tariff management, idempotent Razorpay payments, and isolated Jenkins CI/CD pipelines.",
+      "bullets": [
+        "Reduced database write-load by 90%+ while maintaining sub-100ms live map updates across 100+ concurrent production rides as measured by live telemetry and MongoDB write metrics, by architecting an event-driven Kafka + Redis buffering pipeline paired with WebSockets and MongoDB bulk writes.",
+        "Eliminated duplicate Razorpay payment transactions and race conditions while securing multi-role enterprise bookings, by implementing idempotency keys, database-level locking, rate limiting, a city-wise and pan-India corporate tariff engine, and fine-grained RBAC.",
+        "Improved deployment reliability and rollback safety across backend services, by refactoring Jenkins CI/CD pipelines with strict environment isolation and standardized failure-handling diagnostics."
+      ]
+    },
+    {
+      "role": "Full Stack Developer Intern",
+      "company": "WebElevate Technologies",
+      "period": "Jun 2025 – Nov 2025",
+      "location": "Indore, M.P., India · On-site",
+      "note": "Built modular Node.js/Express REST & WebSocket APIs, JWT/OTP RBAC auth, React admin dashboards, and containerized AWS EC2 + Nginx + Jenkins CI/CD infrastructure.",
+      "bullets": [
+        "Standardized environment parity and accelerated release visibility across full-stack deployments, by containerizing Node.js/Express.js and React applications with Docker on AWS EC2 behind Nginx reverse proxies and automating Jenkins webhook CI/CD with real-time Discord build notifications.",
+        "Delivered low-latency client-server features and secure role-scoped access across admin dashboards, by building modular Express REST APIs, WebSocket event streams, JWT + email OTP + RBAC authentication, and performance-optimized React state management."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "title": "Code Collab — Real-Time Collaborative Coding Platform",
+      "stack": "TypeScript, Node.js, Express.js, React.js, Prisma ORM, PostgreSQL, Socket.IO, Yjs, Docker, Jenkins",
+      "bullet": "Achieved sub-100ms multi-cursor sync and isolated multi-language code execution across Python, Java, C++, and Node.js, by combining Yjs CRDTs, JWT-authenticated WebSockets with per-room mutexes, Docker-sandboxed compilers with resource limits, and 100% containerized Jenkins CI/CD."
+    },
+    {
+      "title": "Go URL Shortener — High-Performance REST API",
+      "stack": "Go, Gin, GORM, PostgreSQL, Redis, JWT, Docker",
+      "bullet": "Delivered low-latency URL redirects and authenticated link lifecycle management, by building a containerized Go (Gin) REST API with GORM/PostgreSQL persistence, Redis read-through caching, and JWT authorization."
+    }
+  ],
+  "publications": [],
+  "skills": [
+    "Node.js",
+    "TypeScript",
+    "JavaScript (ES6+)",
+    "Go (Gin)",
+    "Python",
+    "C / C++",
+    "Express.js",
+    "PostgreSQL",
+    "MongoDB",
+    "MySQL",
+    "Redis",
+    "Kafka",
+    "BullMQ",
+    "Prisma ORM",
+    "Socket.IO / WebSockets",
+    "Anthropic Claude & JEV (TypeSafe)",
+    "BM25 RAG & Safety Guardrails",
+    "OpenAI Vision & Streaming",
+    "Agora RTC / RTM",
+    "Stripe & Connect",
+    "Razorpay & NAPS",
+    "Visma eAccounting & Peppol",
+    "PostNord EDI & Shopify",
+    "AWS (EC2, S3, KMS, Secrets Manager)",
+    "Firebase (Auth, FCM)",
+    "Vercel Blob CDN",
+    "AES-256-GCM & OAuth 2.0",
+    "HIPAA & GDPR Compliance",
+    "Multi-Tenant RBAC",
+    "Docker, Nginx & Jenkins CI/CD",
+    "React.js & Next.js"
+  ]
+}

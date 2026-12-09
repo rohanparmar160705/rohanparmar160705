@@ -1,0 +1,61 @@
+---
+title: "PostNord 9-Method Carrier Engine, Tariff Tests & Shopify App"
+company: "BuildBit · Frakt360"
+category: "Carrier APIs & E-Commerce"
+description: "Integrated all 9 PostNord shipping methods behind a Redis token-bucket rate limiter, verified Excel-aligned pricing with 11 Jest suites, and hardened Shopify checkout, dual-HMAC webhooks, and ZPL-to-PDF label relays."
+role: "Backend & Shopify App Engineer"
+period: "May–Nov 2026"
+---
+
+<SectionLabel>Impact Summary (Google XYZ)</SectionLabel>
+
+Eliminated PostNord API rate-limit bursts, tariff calculation drift, and cross-shop Shopify fulfillment collisions across Frakt360 by integrating all **9 PostNord shipping methods** behind a `9`-file **Redis token-bucket rate limiter**, verifying an Excel-aligned dynamic pricing engine with **11 Jest test suites**, and hardening `frakt360-shopify-app` (`191` commits, `~100` PRs) with **dual-HMAC webhook verification**, `shopDomain`-scoped deduplication, `3`-retry (`800ms`) order sync, and a rate-limited **ZPL-to-PDF** label relay.
+
+<Metrics
+  items={[
+    { value: "9 Methods", label: "PostNord B2B/B2C & Pallet", trend: "up" },
+    { value: "11 Suites", label: "Jest Excel-tariff verified", trend: "up" },
+    { value: "Token Bucket", label: "Redis PostNord rate limiter", trend: "up" },
+    { value: "Dual HMAC", label: "Cross-shop & ZPL secured", trend: "up" },
+  ]}
+/>
+
+<SectionLabel>How It Works — PostNord EDI & Pricing Engine</SectionLabel>
+
+Norwegian shipping tariffs mix weight brackets, postal zones, B2B volumetric weight, pallet footprints, energy/road surcharges, and per-store discounts. Relying on raw carrier API responses or unverified math caused silent over/under-charging and failed bookings.
+
+1. **All 9 PostNord Services + Guardrails:** Supported `Home Small`, `Parcel Locker`, `Service Point`, `Parcel B2B`, `MultiParcel`, `Groupage Single`, `Groupage`, `MyPack Home`, and `Pallet`—resolving ambiguous delivery codes (`20`, `92`, `Home Small 30 → 11`), guarding sender addresses via **Geonorge** lookup, and preventing zombie PostNord hangs.
+2. **Redis Token-Bucket Rate Limiter (`d848dfd`):** Built a `9`-file Redis token-bucket rate limiter to smooth bursts against PostNord endpoints during bulk rate lookups and label generation.
+3. **Excel-Aligned Pricing + 11 Jest Suites (`75c888c`):** Implemented config-driven rates with zone clamping, `Rundes alltid opp` ceiling rounding, admin-configurable energy/road/discount overrides with history tracking, per-method overrides, and additive store discounts capped at `95%`—locked down by **11 Jest test suites**.
+4. **PostNord Webhooks & Multi-Parcel Tracking:** Processed full PostNord webhook payloads (`references[].value`), matched even soft-deleted shipments cleanly, and extracted downloadable PDF/ZPL label URLs.
+
+<SectionLabel>Shopify App Hardening (`frakt360-shopify-app`)</SectionLabel>
+
+<Comparison
+  before={{
+    label: "Early Storefront & Webhook Risks",
+    steps: [
+      { text: "Order webhooks collided across stores and triggered duplicate auto-fulfillments", warning: true },
+      { text: "Checkout allowed invalid weights/dimensions and stale pickup-point selections", warning: true },
+      { text: "Unbounded ZPL-to-PDF relay and missing Prisma indexes slowed rate lookups", warning: true },
+    ],
+    note: "Risk of double-fulfilled orders, wrong carrier quotes, and relay abuse.",
+  }}
+  after={{
+    label: "Hardened Shopify + PostNord Flow",
+    steps: [
+      { text: "Dual HMAC verification + shopDomain dedup + blocked order-webhook auto-fulfillment" },
+      { text: "Per-method weight hard limits, ZIP/range pricing overrides, and rate abort guards" },
+      { text: "Auth + size-cap + rate-limited ZPL-to-PDF relay, Prisma indexes & EN/NO i18n" },
+    ],
+    note: "Verified across 191 commits and ~100 merged PRs in frakt360-shopify-app.",
+  }}
+/>
+
+- **Cross-Shop & Fulfillment Safety:** Scoped every Shopify order query by `shopDomain`, validated both manual and app-managed webhooks via **dual HMAC verification** (`FRAKT360_WEBHOOK_FORWARD_SECRET`), added `3`-retry (`800ms`) lookup resilience in `findFrakt360OrderByShopifyId`, and eliminated loader-triggered auto-fulfillment side effects.
+- **Checkout & Bulk Operations:** Prioritized custom pricing rules and ZIP conditions over raw carrier rates, persisted custom fulfillment quantities/weights in Prisma, shipped multi-order bulk fulfillment cost summing, and secured the **ZPL-to-PDF** thermal label relay with authentication, payload size caps, and rate limiting.
+- **Performance & Localization:** Removed `esbuild` overhead, added Prisma database indexes and API/rate caching, enabled bidirectional contact sync with phone sanitization, and delivered full **English/Norwegian (EN/NO)** i18n across all routes.
+
+<Callout label="Verification Discipline">
+  Every PostNord tariff rule, weight boundary (`Home Small 0–5kg`, `Parcel Locker 0–25kg`, `Service Point / B2B 0–35kg`, `Groupage / MyPack 1kg+`, `Pallet` unlimited), and store-discount cap (`95%`) is backed by automated **Jest** suites so carrier spec updates cannot silently break checkout pricing.
+</Callout>

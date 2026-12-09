@@ -1,0 +1,56 @@
+---
+title: "HIPAA Telehealth Video & AI Transcription"
+company: "BuildBit · Wellcome Care"
+category: "Real-Time Video & AI"
+description: "Delivered zero-cross-session-leak live consultations and automated transcripts across 100% of telehealth sessions via Agora RTC/RTM and an encrypted STT-to-S3 pipeline."
+role: "Backend Engineer (Primary Owner)"
+period: "2026"
+---
+
+<SectionLabel>Impact Summary</SectionLabel>
+
+Delivered zero-cross-session-leak live telehealth video and automated session transcripts across 100% of clinical consultations on Wellcome Care by integrating the Agora RTC/RTM SDK with Firebase-gated role tokens, 6 deterministic UIDs per session, 30-second heartbeat tracking, and an Agora Real-Time STT to VTT to AES-256 S3 transcript merge pipeline.
+
+<Metrics
+  items={[
+    { value: "6", label: "Deterministic UIDs per session", trend: "up" },
+    { value: "30s", label: "Heartbeat interval (2m stale)", trend: "up" },
+    { value: "AES-256", label: "Encrypted S3 VTT transcripts", trend: "up" },
+    { value: "498", label: "Backend commits owned", trend: "up" },
+  ]}
+/>
+
+<SectionLabel>Problem & Security Boundaries</SectionLabel>
+
+In US HIPAA-compliant telehealth, video rooms cannot rely on static channel names or client-trusted join states. Patients and therapists needed strict session isolation, reliable auto-start and abandonment handling, and auditable transcription storage without exposing live-call events to unauthorized participants.
+
+- **Role-scoped token endpoint:** Built REST token generation issuing patient/therapist Agora RTC & RTM tokens only after Firebase Auth verification and active session membership validation.
+- **Channel isolation:** Assigned 6 deterministic UIDs per session and gated join windows so neither party could reuse tokens or join outside valid session bounds.
+- **Heartbeat & lifecycle automation:** Tracked participant heartbeats every 30 seconds (2-minute stale threshold) to automate session start, expiry, and abandonment detection.
+
+<SectionLabel>AI Speech-to-Text Pipeline</SectionLabel>
+
+<Comparison
+  before={{
+    label: "Manual Notes",
+    steps: [
+      { text: "Clinicians manually track session notes", warning: true },
+      { text: "Chat messages & call context stored separately", warning: true },
+      { text: "No unified post-session transcript export" },
+    ],
+    note: "High administrative overhead and fragmented session records.",
+  }}
+  after={{
+    label: "Automated STT Pipeline",
+    steps: [
+      { text: "Agora Real-Time STT captures live speech segments" },
+      { text: "VTT files encrypted via AES-256 and stored in AWS S3" },
+      { text: "Segments persisted in MongoDB & merged with session chat" },
+    ],
+    note: "4-option transcript download dashboard across live and stored sessions.",
+  }}
+/>
+
+<Callout label="Architecture takeaway">
+  Gating live-call events and transcription streams directly to verified session participants in the backend eliminated cross-session leakage even when clients reconnected unexpectedly.
+</Callout>

@@ -1,0 +1,52 @@
+---
+title: "99.6% DB Storage Reduction & Multimodal AI Coach"
+company: "BuildBit · Nutri"
+category: "Media Architecture & AI"
+description: "Cut PostgreSQL storage by 99.6%, media upload payloads by ~90%, and OpenAI Vision LLM costs by ~60% through WebP + Vercel Blob migration and bounded prompt engineering."
+role: "Founding Engineer (SDE-1)"
+period: "2026"
+---
+
+<SectionLabel>Impact Summary (Google XYZ)</SectionLabel>
+
+Reduced PostgreSQL database storage by 99.6%, cut media upload payloads by ~90%, and eliminated costly cloud transcoding pipelines as measured by database storage telemetry at GB scale, by re-architecting 7 core member features to use browser-based WebP compression and direct-to-Vercel-Blob CDN uploads, followed by a zero-downtime, manifest-tracked migration of legacy base64 assets.
+
+Simultaneously built a 24/7 multimodal AI nutrition coach with real-time streaming, meal-photo analysis, and one-click daily check-in logging while cutting per-conversation LLM API costs by ~60% as measured by input/output token efficiency and automated safety enforcement, by integrating OpenAI Vision with compressed WebP payloads, bounded context injection, `max_tokens` output caps, and strict non-medical guardrails.
+
+<Metrics
+  items={[
+    { value: "99.6%", label: "PostgreSQL storage reduced", trend: "down" },
+    { value: "~90%", label: "Media upload payload cut", trend: "down" },
+    { value: "~60%", label: "Per-chat LLM cost reduction", trend: "down" },
+    { value: "7", label: "Core features migrated zero-downtime", trend: "up" },
+  ]}
+/>
+
+<SectionLabel>Media Pipeline Architecture</SectionLabel>
+
+<Comparison
+  before={{
+    label: "Legacy Base64 in PostgreSQL",
+    steps: [
+      { text: "Uncompressed image payloads stored as base64 in Postgres", warning: true },
+      { text: "GB-scale bloat and heavy API response sizes", warning: true },
+      { text: "Expensive server-side transcoding bottlenecks" },
+    ],
+    note: "High storage footprint and slow member feed/check-in queries.",
+  }}
+  after={{
+    label: "WebP + Vercel Blob CDN",
+    steps: [
+      { text: "Browser-side WebP compression (~90% smaller payloads)" },
+      { text: "Direct-to-Vercel-Blob CDN uploads bypassing API memory" },
+      { text: "Zero-downtime manifest-tracked migration of legacy assets" },
+    ],
+    note: "99.6% database storage reduction across 7 core member features.",
+  }}
+/>
+
+<SectionLabel>Multimodal AI Cost & Safety Controls</SectionLabel>
+
+- **Payload efficiency:** Sent compressed WebP meal photos to OpenAI Vision rather than raw mobile uploads, cutting vision token overhead without sacrificing macro estimation quality.
+- **Bounded context & output caps:** Replaced unbounded chat histories with sliding/bounded context injection and strict `max_tokens` output limits (~60% cost reduction per conversation).
+- **Non-medical guardrails & daily quotas:** Enforced strict non-medical safety guardrails, per-plan daily AI/scan quota gates, and reliable JSON-mode meal/workout plan generation.

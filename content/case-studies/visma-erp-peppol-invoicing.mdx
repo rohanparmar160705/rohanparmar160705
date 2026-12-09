@@ -1,0 +1,61 @@
+---
+title: "VismaNet ERP Consolidation, Invoicing & Async Platform"
+company: "BuildBit · Frakt360"
+category: "ERP, Invoicing & Async Infra"
+description: "Consolidated Maventa & Tripletex onto VismaNet across 4 production repos (676 commits, ~253 PRs) with lifecycle webhooks, overdue shipment blocking, ActiveCompanyResolver, BullMQ FCM broadcasts, and Redis-first Socket.IO chat."
+role: "Backend & Full-Stack Engineer"
+period: "Apr–Nov 2026"
+---
+
+<SectionLabel>Impact Summary (Google XYZ)</SectionLabel>
+
+Eliminated fragmented multi-provider Norwegian billing debt and multi-company data leaks across **4 Frakt360 production repositories** (`676` commits, `~253` PRs) by consolidating legacy `Maventa` and `Tripletex` integrations (removing `1,797+` legacy lines) onto **VismaNet** as the unified invoicing engine, enforcing automatic past-due shipment blocks via `SENT → UNPAID → OVERDUE` webhooks, resolving multi-company switch race conditions with `ActiveCompanyResolver`, and offloading admin broadcasts and support chat onto **BullMQ** and **Redis-first Socket.IO**.
+
+<Metrics
+  items={[
+    { value: "676 / 4", label: "Commits across 4 repos", trend: "up" },
+    { value: "1,797+", label: "Legacy ERP lines removed", trend: "down" },
+    { value: "VismaNet", label: "Unified billing & PDFs", trend: "up" },
+    { value: "BullMQ + FCM", label: "Async broadcasts & chat", trend: "up" },
+  ]}
+/>
+
+<SectionLabel>How It Works — VismaNet Consolidation & Credit Enforcement</SectionLabel>
+
+Frakt360 originally carried partial billing code across `Maventa`, `Tripletex`, and `VismaNet`, causing drift in invoice statuses, duplicate customer sync paths, and background release race conditions.
+
+1. **ERP Consolidation (`c72de71`):** Removed `Maventa` and `Tripletex` billing paths (`265+139+559+247+262+325` legacy lines) and standardized on **VismaNet** for batch invoice generation from shipment records, Shopify customer sync, and manual single/bulk invoice refetch.
+2. **Invoice Lifecycle & Webhooks:** Tracked jobs and events in `vismaInvoiceJob` and `vismaWebhookEvent` models across `SENT → UNPAID → OVERDUE` transitions, resolving `erp-api-background` release race conditions and wiring Visma invoice payment webhooks.
+3. **Custom PDFs & Constant Locking:** Replaced rigid external PDF APIs with a custom `7`-file (`~1,000`-line) Visma invoice PDF pipeline (`AR64104S.rpx`), locking commission, admin fees, and VAT as backend constants while pulling method-aware shipment discounts.
+4. **Past-Due Shipment Blocking (`a49ab4a`):** Hooked shipment creation directly to invoice status so merchants with `OVERDUE` invoices are blocked from creating new shipments automatically (`Super Admin` exempt).
+
+<SectionLabel>Multi-Company Isolation, BullMQ & Real-Time Support</SectionLabel>
+
+<Comparison
+  before={{
+    label: "Fragmented Legacy Flows",
+    steps: [
+      { text: "Three overlapping ERP modules (Maventa, Tripletex, Visma) drifting out of sync", warning: true },
+      { text: "Switching active companies left stale data or race conditions across Next.js pages", warning: true },
+      { text: "Synchronous notification sends & SendGrid email coupling on admin broadcasts", warning: true },
+    ],
+    note: "Cross-company UI bugs, slow broadcasts, and delinquent shipping leakage.",
+  }}
+  after={{
+    label: "Unified Frakt360 Platform",
+    steps: [
+      { text: "Single VismaNet billing pipeline with custom PDFs & automatic overdue shipment blocks" },
+      { text: "ActiveCompanyResolver + coordinated multi-page refetch across frakit-360 & web-frakt" },
+      { text: "BullMQ + Redis FCM broadcast worker + Redis-first Socket.IO support chat with S3 attachments" },
+    ],
+    note: "Shipped across frakt360 (285), shopify-app (191), frakit-360 (82) & web-frakt (118).",
+  }}
+/>
+
+- **Multi-Company Resolver (`ActiveCompanyResolver`):** Fixed `PATCH /me`, dashboard economy APIs, and exports (`invoices`, `contacts`, `shipments`) so multi-company merchants never receive single-company or stale company data during switches across `frakit-360` and `web-frakt`.
+- **BullMQ + FCM Broadcast Worker:** Replaced SendGrid email blasts with an async **BullMQ + Redis** queue delivering broadcast and targeted **FCM** push notifications (`merchantDeviceToken`), unread counts, and admin notification analytics.
+- **Real-Time Support & Security Overhaul:** Built **Socket.IO + Redis** ticket chat with Redis-first message reads, S3 attachments, ticket assignment, soft/hard delete visibility rules, Resend password reset, and Nov 2026 session-auth & admin-registration hardening.
+
+<Callout label="4-Repo Architecture">
+  `frakt360` (`285` commits, `114` PRs) powers the core Node/Express/Redis/BullMQ API; `frakt360-shopify-app` (`191` commits) handles Remix/Prisma storefront fulfillment; `frakit-360` (`82` commits) serves internal operations; and `web-frakt` (`118` commits) serves merchants—all sharing unified active-company, RBAC, and EN/NO i18n contracts.
+</Callout>
